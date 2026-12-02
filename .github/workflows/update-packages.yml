@@ -16,41 +16,64 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
+    env:
+      WRANGLE_ROOT: ${{ runner.temp }}/wrangle-root
+      WRANGLE_SYSTEM_CONFIG: ${{ runner.temp }}/wrangle-system.yml
+      WRANGLE_USER_CONFIG: ${{ runner.temp }}/wrangle-user.yml
     steps:
       - uses: actions/checkout@v4
         with:
           ref: main
 
-      - name: Bootstrap Wrangle v0.10.16
-        run: |
-          cd "$RUNNER_TEMP"
-          curl --fail --location --silent --show-error --remote-name \
-            https://github.com/patrickhuber/wrangle/releases/download/v0.10.16/wrangle-0.10.16-linux-amd64.tar.gz
-          curl --fail --location --silent --show-error --remote-name \
-            https://github.com/patrickhuber/wrangle/releases/download/v0.10.16/checksums.txt
-          grep ' wrangle-0.10.16-linux-amd64.tar.gz$' checksums.txt | sha256sum --check
-          tar --no-same-owner -xzf wrangle-0.10.16-linux-amd64.tar.gz -C "$RUNNER_TEMP" wrangle
+      - name: Check out Wrangle
+        uses: actions/checkout@v4
+        with:
+          repository: patrickhuber/wrangle
+          ref: 42da702156ae3e88737e887cfc6ea4cfe571af45
+          path: .wrangle-source
 
-          sudo env "HOME=$HOME" "$RUNNER_TEMP/wrangle" bootstrap
-          sudo chown -R "$(id -u):$(id -g)" /opt/wrangle
-          sudo chown "$(id -u):$(id -g)" "$HOME/.wrangle" "$HOME/.wrangle/config.yml"
-          cat > "$HOME/.wrangle/config.yml" <<EOF
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: .wrangle-source/go.mod
+          cache-dependency-path: .wrangle-source/go.sum
+
+      - name: Build and configure Wrangle
+        run: |
+          cd "$GITHUB_WORKSPACE/.wrangle-source"
+          go build -o "$RUNNER_TEMP/wrangle" ./cmd/wrangle
+          cat > "$WRANGLE_SYSTEM_CONFIG" <<EOF
+          apiVersion: wrangle/v1
+          kind: Config
+          spec: {}
+          EOF
+          cat > "$WRANGLE_USER_CONFIG" <<EOF
           apiVersion: wrangle/v1
           kind: Config
           spec:
-            stores:
+            vaults:
               - name: env
                 type: env
                 properties:
                   include: [GITHUB_TOKEN]
           EOF
-          "$RUNNER_TEMP/wrangle" --version
+          "$RUNNER_TEMP/wrangle" feed generate --help
+
+      - name: Validate existing tool manifests
+        run: |
+          cp scripts/feed-validation_test.go .wrangle-source/internal/feed/fs/feed_validation_test.go
+          cd .wrangle-source
+          FEED_ROOT="$GITHUB_WORKSPACE/feed" go test ./internal/feed/fs -run '^TestFeed' -count=1
 
       - name: Update package feed
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           WRANGLE_LOG_LEVEL: info
-        run: '"$RUNNER_TEMP/wrangle" feed update --directory "$GITHUB_WORKSPACE"'
+        run: '"$RUNNER_TEMP/wrangle" feed generate --directory "$GITHUB_WORKSPACE"'
+
+      - name: Validate generated tool manifests
+        run: |
+          cd .wrangle-source
+          FEED_ROOT="$GITHUB_WORKSPACE/feed" go test ./internal/feed/fs -run '^TestFeed' -count=1
 
       - name: Create or update pull request
         uses: peter-evans/create-pull-request@v7
@@ -60,4 +83,4 @@ jobs:
           add-paths: feed
           commit-message: Update package feed
           title: Update package feed
-          body: Updates the package feed using Wrangle v0.10.16.
+          body: Updates the tool feed using Wrangle's pinned simplify commit.

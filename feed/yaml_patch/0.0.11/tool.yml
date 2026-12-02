@@ -1,0 +1,31 @@
+tool:
+  name: yaml_patch
+  version: "0.0.11"
+  targets:
+  - platform: windows
+    architecture: "amd64"
+    executables:
+    - yaml_patch_0.0.11_windows.exe
+    steps:
+    - action: download
+      with:
+        url: https://github.com/pivotal-cf/yaml-patch/releases/download/v0.0.11/yaml_patch.exe
+        out: yaml_patch_0.0.11_windows.exe
+  - platform: linux
+    architecture: "amd64"
+    executables:
+    - yaml_patch_0.0.11_linux
+    steps:
+    - action: download
+      with:
+        url: https://github.com/pivotal-cf/yaml-patch/releases/download/v0.0.11/yaml_patch_linux
+        out: yaml_patch_0.0.11_linux
+  - platform: darwin
+    architecture: "amd64"
+    executables:
+    - yaml_patch_0.0.11_darwin
+    steps:
+    - action: download
+      with:
+        url: https://github.com/pivotal-cf/yaml-patch/releases/download/v0.0.11/yaml_patch_darwin
+        out: yaml_patch_0.0.11_darwin

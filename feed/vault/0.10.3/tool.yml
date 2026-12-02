@@ -1,0 +1,40 @@
+tool:
+  name: vault
+  version: "0.10.3"
+  targets:
+  - platform: linux
+    architecture: "amd64"
+    executables:
+    - vault
+    steps:
+    - action: download
+      with:
+        url: https://releases.hashicorp.com/vault/0.10.3/vault_0.10.3_linux_amd64.zip
+        out: vault-0.10.3-linux.zip
+    - action: extract
+      with:
+        archive: vault-0.10.3-linux.zip
+  - platform: darwin
+    architecture: "amd64"
+    executables:
+    - vault
+    steps:
+    - action: download
+      with:
+        url: https://releases.hashicorp.com/vault/0.10.3/vault_0.10.3_darwin_amd64.zip
+        out: vault-0.10.3-darwin.zip
+    - action: extract
+      with:
+        archive: vault-0.10.3-darwin.zip
+  - platform: windows
+    architecture: "amd64"
+    executables:
+    - vault.exe
+    steps:
+    - action: download
+      with:
+        url: https://releases.hashicorp.com/vault/0.10.3/vault_0.10.3_windows_amd64.zip
+        out: vault-0.10.3-windows.zip
+    - action: extract
+      with:
+        archive: vault-0.10.3-windows.zip

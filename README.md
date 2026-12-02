@@ -1,12 +1,17 @@
 # wrangle-packages
-a feed of wrangle packages
 
-## Updating the Feed
+A feed of Wrangle tools. The manifests in this branch require the tool format
+from [Wrangle's simplify branch](https://github.com/patrickhuber/wrangle/tree/simplify):
+each version is stored as `feed/<tool>/<version>/tool.yml` with a top-level
+`tool` key. Older Wrangle releases expecting `package.yml` are not compatible.
 
-Run `wrangle feed update` from the repository root with Wrangle v0.10.16 or
-later and `GITHUB_TOKEN` set to a token with access to public repositories.
-Add this store to `spec.stores` in your Wrangle user or system configuration
-to expose the token to feed resources:
+## Updating the feed
+
+Build Wrangle from commit `42da702156ae3e88737e887cfc6ea4cfe571af45` of
+the simplify branch and set `GITHUB_TOKEN` to a token with access to public
+repositories. Configure both system and user config files (or bootstrap
+against a compatible default feed), and add this vault to `spec.vaults` in
+your Wrangle user or system configuration:
 
 ```yaml
 - name: env
@@ -15,23 +20,27 @@ to expose the token to feed resources:
     include: [GITHUB_TOKEN]
 ```
 
-## Creating a New Package
+Run `wrangle feed generate --directory .` from the repository root. Add
+`--tool <name>` to update a single tool. The scheduled GitHub Actions workflow
+builds the same pinned Wrangle commit and generates updates automatically.
 
-prerequisites:
-1. Install [renderizer](https://github.com/gomatic/renderizer/releases/latest)
+The pinned Wrangle commit cannot discover jq releases: GitHub's `jq-` tag
+prefix is not accepted by its release-version parser. Existing jq manifests
+remain available, but automatic jq updates require an upstream fix.
 
-instructions:
-1. Under the 'feed' directory, create a folder for the package
-2. Create a 'resource.yml' file to give information on how to fetch new versions of the package. 
-3. Create a 'platforms.yml' file to scope platforms and architectures.
-4. Create a 'template.yml' file to render new package versions.
-5. \[Optional\] Create a 'state.yml file to show what version to generate
+## Creating a tool
 
-### 'resource.yml'
+Under `feed`, create a directory named for the tool containing:
 
-example
+1. `resource.yml`, which describes how to discover releases.
+2. `platforms.yml`, which lists platforms and architectures.
+3. `template.yml`, a Go template for a tool manifest.
+4. Optionally, `state.yml`, which records the latest generated version.
+
+For example:
 
 ```yaml
+# resource.yml
 resource:
   name: github-release
   type: github-release
@@ -42,62 +51,52 @@ resource:
     access_token: ((GITHUB_TOKEN))
 ```
 
-### 'platforms.yml'
-
-example 
-
 ```yaml
+# platforms.yml
 platforms:
 - platform: linux
   architectures: [amd64]
 - platform: darwin
   architectures: [amd64]
 - platform: windows
-  architectures: [amd64]  
+  architectures: [amd64]
 ```
 
-### 'template.yml'
-
-example 
-
 ```yaml
-package: 
+# template.yml
+tool:
   name: shim
-  version: {{ .version }}
+  version: "{{ .version }}"
   targets:
-  {{- range .platforms -}}
-  {{- $platform := .platform -}}
-  {{- range .architectures -}}
+  {{- range .platforms }}
+  {{- $platform := .platform }}
+  {{- range .architectures }}
   {{- $architecture := . }}
   - platform: {{ $platform }}
-    architecture: {{ $architecture }}
-    tasks:
-    {{- $archive := ".tar.gz" -}}
-    {{- if eq $platform "windows" -}}
-        {{- $archive = ".zip" -}}
+    architecture: "{{ $architecture }}"
+    {{- $extension := "" }}
+    {{- $archive := ".tar.gz" }}
+    {{- if eq $platform "windows" }}
+      {{- $extension = ".exe" }}
+      {{- $archive = ".zip" }}
     {{- end }}
-    - download:    
+    executables:
+    - shim{{ $extension }}
+    steps:
+    - action: download
+      with:
         url: https://github.com/patrickhuber/shim/releases/download/v{{ $.version }}/shim-{{ $.version }}-{{ $platform }}-{{ $architecture }}{{ $archive }}
         out: shim-{{ $.version }}-{{ $platform }}-{{ $architecture }}{{ $archive }}
-    - extract:
+    - action: extract
+      with:
         archive: shim-{{ $.version }}-{{ $platform }}-{{ $architecture }}{{ $archive }}
-  {{- end -}}
-  {{- end -}}
+  {{- end }}
+  {{- end }}
 ```
-### 'state.yml'
 
 ```yaml
+# state.yml
 version: 0.0.1
 ```
 
-### testing generation
-
-```bash
-export $package=shim
-export $version=0.0.1
-export $package_dir="feed/$package"
-export $package_version_dir="$package_dir/$version"
-
-mkdir -p $package_version_dir
-renderizer --settings=$package_dir/platforms.yml --settings=$package_dir/resource.yml --settings=$package_dir/state.yml $package_dir/template.yml > $package_version_dir/package.yml
-```
+Run `wrangle feed generate --directory . --tool shim` to generate new versions.

@@ -1,13 +1,13 @@
-package:
+tool:
   name: bosh
-  version: {{ .version }}
+  version: "{{ .version }}"
   targets:
   {{- range .platforms }}
   {{- $platform := .platform }}
   {{- range .architectures }}
   {{- $architecture := . }}
   - platform: {{ $platform }}
-    architecture: {{ $architecture }}
+    architecture: "{{ $architecture }}"
     {{- $extension := "" -}}
     {{- if eq $platform "windows" -}}
       {{- $extension = ".exe" -}}

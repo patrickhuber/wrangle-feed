@@ -1,13 +1,15 @@
-package:
+tool:
   name: yaml_patch
-  version: {{ .version }}
+  version: "{{ .version }}"
   targets:
   {{- range .platforms }}
   {{- $platform := .platform }}
   {{- range .architectures }}
   {{- $architecture := . }}
   - platform: {{ $platform }}
-    architecture: {{ $architecture }}
+    architecture: "{{ $architecture }}"
+    executables:
+    - yaml_patch_{{ $.version }}_{{ $platform }}{{ if eq $platform "windows" }}.exe{{ end }}
     steps:
     - action: download
       with:

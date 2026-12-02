@@ -4,4 +4,5 @@ resource:
   source:
     owner: concourse
     repository: concourse
+    access_token: ((GITHUB_TOKEN))
     version_regex: '[0-9]+\.[0-9]+\.[0-9]+'

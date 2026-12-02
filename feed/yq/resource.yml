@@ -4,5 +4,6 @@ resource:
   source:
     owner: mikefarah
     repository: yq
+    access_token: ((GITHUB_TOKEN))
     version_regex: '[0-9]+\.[0-9]+\.[0-9]+'
     tag_filter: 'v?([^v].*)'

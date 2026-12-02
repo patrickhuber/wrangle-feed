@@ -1,53 +1,63 @@
-# This is a basic workflow to help you get started with Actions
+name: Update package feed
 
-name: Create Update Packages Pull Request
-
-# Controls when the action will run. 
 on:
-  # Allows you to run this workflow manually from the Actions tab
+  schedule:
+    - cron: '17 7 * * *'
   workflow_dispatch:
 
-# A workflow run is made up of one or more jobs that can run sequentially or in parallel
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: update-package-feed
+  cancel-in-progress: false
+
 jobs:
-  # This workflow contains a single job called "build"
-  build:
-    # The type of runner that the job will run on
+  update:
     runs-on: ubuntu-latest
-
-    # Steps represent a sequence of tasks that will be executed as part of the job
     steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
 
-      # Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it
-      - uses: actions/checkout@v2
-
-      # Install required dependencies
-      - name: Install Dependencies
-        env:
-          YQ_BINARY: yq_linux_amd64
-          YQ_VERSION: v4.5.1
-          RENDERIZER_VERSION: v2.0.11          
+      - name: Bootstrap Wrangle v0.10.16
         run: |
-          wget https://github.com/mikefarah/yq/releases/download/${YQ_VERSION}/${YQ_BINARY}.tar.gz -O - | tar xz && sudo mv ${YQ_BINARY} /usr/bin/yq
-          sudo chmod +x /usr/bin/yq
-          sudo wget https://github.com/gomatic/renderizer/releases/download/${RENDERIZER_VERSION}/renderizer_linux_amd64 -O /usr/bin/renderizer
-          sudo chmod +x /usr/bin/renderizer
+          cd "$RUNNER_TEMP"
+          curl --fail --location --silent --show-error --remote-name \
+            https://github.com/patrickhuber/wrangle/releases/download/v0.10.16/wrangle-0.10.16-linux-amd64.tar.gz
+          curl --fail --location --silent --show-error --remote-name \
+            https://github.com/patrickhuber/wrangle/releases/download/v0.10.16/checksums.txt
+          grep ' wrangle-0.10.16-linux-amd64.tar.gz$' checksums.txt | sha256sum --check
+          tar --no-same-owner -xzf wrangle-0.10.16-linux-amd64.tar.gz -C "$RUNNER_TEMP" wrangle
 
-      # Run through each package and process the template for the latest version in the resource
-      - name: Update Latest Packages
-        run: ./scripts/update-packages.sh
+          sudo env "HOME=$HOME" "$RUNNER_TEMP/wrangle" bootstrap
+          sudo chown -R "$(id -u):$(id -g)" /opt/wrangle
+          sudo chown "$(id -u):$(id -g)" "$HOME/.wrangle" "$HOME/.wrangle/config.yml"
+          cat > "$HOME/.wrangle/config.yml" <<EOF
+          apiVersion: wrangle/v1
+          kind: Config
+          spec:
+            stores:
+              - name: env
+                type: env
+                properties:
+                  include: [GITHUB_TOKEN]
+          EOF
+          "$RUNNER_TEMP/wrangle" --version
 
-      # create a branch for the changes based on the workflow run number
-      - name: Create Branch
-        run: |
-          git config --global user.name 'github-actions'
-          git config --global user.email 'github-actions@github.com'
-          git checkout -b update-packages-${{ github.run_id }}
-          git add .
-          git commit -m "Update packages to latest versions"
-          git push --set-upstream origin update-packages-${{ github.run_id }}
-    
-      # Create a pull request for the changes
-      - name: Create Pull Request
-        run: gh pr create --title "Update packages to latest versions" --body "This PR updates the packages to their latest versions." --head update-packages-${{ github.run_id }} --base main
+      - name: Update package feed
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}          
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          WRANGLE_LOG_LEVEL: info
+        run: '"$RUNNER_TEMP/wrangle" feed update --directory "$GITHUB_WORKSPACE"'
+
+      - name: Create or update pull request
+        uses: peter-evans/create-pull-request@v7
+        with:
+          base: main
+          branch: automated/update-package-feed
+          add-paths: feed
+          commit-message: Update package feed
+          title: Update package feed
+          body: Updates the package feed using Wrangle v0.10.16.

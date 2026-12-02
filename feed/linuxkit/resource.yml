@@ -4,4 +4,5 @@ resource:
   source:
     owner: linuxkit
     repository: linuxkit
+    access_token: ((GITHUB_TOKEN))
     version_regex: '[0-9]+\.[0-9]+\.[0-9]+'

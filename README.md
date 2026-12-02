@@ -1,6 +1,20 @@
 # wrangle-packages
 a feed of wrangle packages
 
+## Updating the Feed
+
+Run `wrangle feed update` from the repository root with Wrangle v0.10.16 or
+later and `GITHUB_TOKEN` set to a token with access to public repositories.
+Add this store to `spec.stores` in your Wrangle user or system configuration
+to expose the token to feed resources:
+
+```yaml
+- name: env
+  type: env
+  properties:
+    include: [GITHUB_TOKEN]
+```
+
 ## Creating a New Package
 
 prerequisites:
@@ -25,6 +39,7 @@ resource:
     owner: patrickhuber
     repository: shim
     version_regex: '[0-9]+\.[0-9]+\.[0-9]+'
+    access_token: ((GITHUB_TOKEN))
 ```
 
 ### 'platforms.yml'

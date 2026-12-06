@@ -29,22 +29,23 @@ jobs:
             --pattern 'wrangle-*-linux-amd64.tar.gz' \
             --output "$RUNNER_TEMP/wrangle.tar.gz"
           tar -xzf "$RUNNER_TEMP/wrangle.tar.gz" -C "$RUNNER_TEMP" wrangle
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
 
       - name: Configure Wrangle
         env:
           WRANGLE_ROOT: ${{ runner.temp }}/wrangle-root
         run: |
-          "$RUNNER_TEMP/wrangle" bootstrap
-          "$RUNNER_TEMP/wrangle" vault add --name env --type env \
+          wrangle bootstrap
+          wrangle vault add --name env --type env \
             --property 'include=["GITHUB_TOKEN"]' --scope user
-          "$RUNNER_TEMP/wrangle" feed generate --help
+          wrangle feed generate --help
 
       - name: Update package feed
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           WRANGLE_LOG_LEVEL: info
           WRANGLE_ROOT: ${{ runner.temp }}/wrangle-root
-        run: '"$RUNNER_TEMP/wrangle" feed generate --directory "$GITHUB_WORKSPACE"'
+        run: 'wrangle feed generate --directory "$GITHUB_WORKSPACE"'
 
       - name: Create or update pull request
         uses: peter-evans/create-pull-request@v7

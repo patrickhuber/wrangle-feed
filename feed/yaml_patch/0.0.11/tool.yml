@@ -9,7 +9,7 @@ tool:
     steps:
     - action: download
       with:
-        url: https://github.com/pivotal-cf/yaml-patch/releases/download/v0.0.11/yaml_patch.exe
+        url: https://github.com/vmware-archive/yaml-patch/releases/download/v0.0.11/yaml_patch.exe
         out: yaml_patch_0.0.11_windows.exe
   - platform: linux
     architecture: "amd64"
@@ -18,7 +18,7 @@ tool:
     steps:
     - action: download
       with:
-        url: https://github.com/pivotal-cf/yaml-patch/releases/download/v0.0.11/yaml_patch_linux
+        url: https://github.com/vmware-archive/yaml-patch/releases/download/v0.0.11/yaml_patch_linux
         out: yaml_patch_0.0.11_linux
   - platform: darwin
     architecture: "amd64"
@@ -27,5 +27,5 @@ tool:
     steps:
     - action: download
       with:
-        url: https://github.com/pivotal-cf/yaml-patch/releases/download/v0.0.11/yaml_patch_darwin
+        url: https://github.com/vmware-archive/yaml-patch/releases/download/v0.0.11/yaml_patch_darwin
         out: yaml_patch_0.0.11_darwin

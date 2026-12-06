@@ -1,6 +1,6 @@
 platforms:
 - platform: linux
-  architectures: [amd64,arm64,arm,ppc641e]
+  architectures: [amd64,arm64,arm,ppc64le]
 - platform: windows
   architectures: [amd64]
 - platform: darwin

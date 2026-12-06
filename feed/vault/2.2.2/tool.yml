@@ -1,0 +1,40 @@
+tool:
+  name: vault
+  version: "2.2.2"
+  targets:
+  - platform: linux
+    architecture: "amd64"
+    executables:
+    - vault
+    steps:
+    - action: download
+      with:
+        url: https://releases.hashicorp.com/vault/2.2.2/vault_2.2.2_linux_amd64.zip
+        out: vault-2.2.2-linux.zip
+    - action: extract
+      with:
+        archive: vault-2.2.2-linux.zip
+  - platform: darwin
+    architecture: "amd64"
+    executables:
+    - vault
+    steps:
+    - action: download
+      with:
+        url: https://releases.hashicorp.com/vault/2.2.2/vault_2.2.2_darwin_amd64.zip
+        out: vault-2.2.2-darwin.zip
+    - action: extract
+      with:
+        archive: vault-2.2.2-darwin.zip
+  - platform: windows
+    architecture: "amd64"
+    executables:
+    - vault.exe
+    steps:
+    - action: download
+      with:
+        url: https://releases.hashicorp.com/vault/2.2.2/vault_2.2.2_windows_amd64.zip
+        out: vault-2.2.2-windows.zip
+    - action: extract
+      with:
+        archive: vault-2.2.2-windows.zip

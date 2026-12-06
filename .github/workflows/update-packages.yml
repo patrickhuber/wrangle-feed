@@ -21,17 +21,14 @@ jobs:
         with:
           ref: main
 
-      - name: Check out Wrangle
-        uses: actions/checkout@v4
-        with:
-          repository: patrickhuber/wrangle
-          ref: 42da702156ae3e88737e887cfc6ea4cfe571af45
-          path: .wrangle-source
-
-      - uses: actions/setup-go@v5
-        with:
-          go-version-file: .wrangle-source/go.mod
-          cache-dependency-path: .wrangle-source/go.sum
+      - name: Download Wrangle
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release download --repo patrickhuber/wrangle \
+            --pattern 'wrangle-*-linux-amd64.tar.gz' \
+            --output "$RUNNER_TEMP/wrangle.tar.gz"
+          tar -xzf "$RUNNER_TEMP/wrangle.tar.gz" -C "$RUNNER_TEMP" wrangle
 
       - name: Configure Wrangle paths
         run: |
@@ -39,10 +36,8 @@ jobs:
           echo "WRANGLE_SYSTEM_CONFIG=$RUNNER_TEMP/wrangle-system.yml" >> "$GITHUB_ENV"
           echo "WRANGLE_USER_CONFIG=$RUNNER_TEMP/wrangle-user.yml" >> "$GITHUB_ENV"
 
-      - name: Build and configure Wrangle
+      - name: Configure Wrangle
         run: |
-          cd "$GITHUB_WORKSPACE/.wrangle-source"
-          go build -o "$RUNNER_TEMP/wrangle" ./cmd/wrangle
           cat > "$WRANGLE_SYSTEM_CONFIG" <<EOF
           apiVersion: wrangle/v1
           kind: Config
@@ -74,4 +69,4 @@ jobs:
           add-paths: feed
           commit-message: Update package feed
           title: Update package feed
-          body: Updates the tool feed using Wrangle's pinned simplify commit.
+          body: Updates the tool feed using the latest Wrangle release.

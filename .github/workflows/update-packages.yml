@@ -33,26 +33,12 @@ jobs:
       - name: Configure Wrangle paths
         run: |
           echo "WRANGLE_ROOT=$RUNNER_TEMP/wrangle-root" >> "$GITHUB_ENV"
-          echo "WRANGLE_SYSTEM_CONFIG=$RUNNER_TEMP/wrangle-system.yml" >> "$GITHUB_ENV"
-          echo "WRANGLE_USER_CONFIG=$RUNNER_TEMP/wrangle-user.yml" >> "$GITHUB_ENV"
 
       - name: Configure Wrangle
         run: |
-          cat > "$WRANGLE_SYSTEM_CONFIG" <<EOF
-          apiVersion: wrangle/v1
-          kind: Config
-          spec: {}
-          EOF
-          cat > "$WRANGLE_USER_CONFIG" <<EOF
-          apiVersion: wrangle/v1
-          kind: Config
-          spec:
-            vaults:
-              - name: env
-                type: env
-                properties:
-                  include: [GITHUB_TOKEN]
-          EOF
+          "$RUNNER_TEMP/wrangle" bootstrap
+          "$RUNNER_TEMP/wrangle" vault add --name env --type env \
+            --property 'include=["GITHUB_TOKEN"]' --scope user
           "$RUNNER_TEMP/wrangle" feed generate --help
 
       - name: Update package feed

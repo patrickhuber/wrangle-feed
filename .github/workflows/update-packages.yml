@@ -30,11 +30,9 @@ jobs:
             --output "$RUNNER_TEMP/wrangle.tar.gz"
           tar -xzf "$RUNNER_TEMP/wrangle.tar.gz" -C "$RUNNER_TEMP" wrangle
 
-      - name: Configure Wrangle paths
-        run: |
-          echo "WRANGLE_ROOT=$RUNNER_TEMP/wrangle-root" >> "$GITHUB_ENV"
-
       - name: Configure Wrangle
+        env:
+          WRANGLE_ROOT: ${{ runner.temp }}/wrangle-root
         run: |
           "$RUNNER_TEMP/wrangle" bootstrap
           "$RUNNER_TEMP/wrangle" vault add --name env --type env \
@@ -45,6 +43,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           WRANGLE_LOG_LEVEL: info
+          WRANGLE_ROOT: ${{ runner.temp }}/wrangle-root
         run: '"$RUNNER_TEMP/wrangle" feed generate --directory "$GITHUB_WORKSPACE"'
 
       - name: Create or update pull request

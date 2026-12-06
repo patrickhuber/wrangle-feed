@@ -1,0 +1,9 @@
+resource:
+  name: github-release
+  type: github-release
+  source:
+    owner: vmware-archive
+    repository: yaml-patch
+    access_token: ((GITHUB_TOKEN))
+    version_regex: '[0-9]+\.[0-9]+\.[0-9]+'
+    tag_filter: '^v[0-9]+\.[0-9]+\.[0-9]+$'

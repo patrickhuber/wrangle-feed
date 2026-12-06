@@ -13,7 +13,7 @@ tool:
     steps:
     - action: download
       with:
-        url: https://github.com/pivotal-cf/yaml-patch/releases/download/v{{ $.version }}/yaml_patch{{ if eq $platform "windows" }}.exe{{ else }}_{{ $platform }}{{ end }}
+        url: https://github.com/vmware-archive/yaml-patch/releases/download/v{{ $.version }}/yaml_patch{{ if eq $platform "windows" }}.exe{{ else }}_{{ $platform }}{{ end }}
         out: yaml_patch_{{ $.version }}_{{ $platform }}{{ if eq $platform "windows" }}.exe{{ end }}
   {{- end }}
   {{- end }}

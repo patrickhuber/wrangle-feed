@@ -1,0 +1,67 @@
+tool:
+  name: crossplane
+  version: "2.5.0"
+  targets:
+  - platform: linux
+    architecture: "amd64"
+    executables:
+    - crossplane
+    steps:
+    - action: download
+      with:
+        url: https://releases.crossplane.io/stable/v2.5.0/bin/linux_amd64/crossplane
+        out: crossplane
+  - platform: linux
+    architecture: "arm64"
+    executables:
+    - crossplane
+    steps:
+    - action: download
+      with:
+        url: https://releases.crossplane.io/stable/v2.5.0/bin/linux_arm64/crossplane
+        out: crossplane
+  - platform: linux
+    architecture: "arm"
+    executables:
+    - crossplane
+    steps:
+    - action: download
+      with:
+        url: https://releases.crossplane.io/stable/v2.5.0/bin/linux_arm/crossplane
+        out: crossplane
+  - platform: linux
+    architecture: "ppc64le"
+    executables:
+    - crossplane
+    steps:
+    - action: download
+      with:
+        url: https://releases.crossplane.io/stable/v2.5.0/bin/linux_ppc64le/crossplane
+        out: crossplane
+  - platform: windows
+    architecture: "amd64"
+    executables:
+    - crossplane.exe
+    steps:
+    - action: download
+      with:
+        url: https://releases.crossplane.io/stable/v2.5.0/bin/windows_amd64/crossplane.exe
+        out: crossplane.exe
+  - platform: darwin
+    architecture: "amd64"
+    executables:
+    - crossplane
+    steps:
+    - action: download
+      with:
+        url: https://releases.crossplane.io/stable/v2.5.0/bin/darwin_amd64/crossplane
+        out: crossplane
+  - platform: darwin
+    architecture: "arm64"
+    executables:
+    - crossplane
+    steps:
+    - action: download
+      with:
+        url: https://releases.crossplane.io/stable/v2.5.0/bin/darwin_arm64/crossplane
+        out: crossplane

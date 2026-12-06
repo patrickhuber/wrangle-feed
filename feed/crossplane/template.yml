@@ -18,6 +18,6 @@ tool:
     - action: download
       with:
         url: https://releases.crossplane.io/stable/v{{ $.version }}/bin/{{ $platform }}_{{ $architecture}}/crossplane{{ $extension }}
-        out: crossplane-v{{ $.version }}-{{ $platform }}-{{$architecture}}{{ $extension }}
+        out: crossplane{{ $extension }}
   {{- end }}
   {{- end }}

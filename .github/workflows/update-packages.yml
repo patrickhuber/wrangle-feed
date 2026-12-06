@@ -29,44 +29,60 @@ jobs:
             --pattern 'wrangle-*-linux-amd64.tar.gz' \
             --output "$RUNNER_TEMP/wrangle.tar.gz"
           tar -xzf "$RUNNER_TEMP/wrangle.tar.gz" -C "$RUNNER_TEMP" wrangle
-
-      - name: Configure Wrangle paths
-        run: |
-          echo "WRANGLE_ROOT=$RUNNER_TEMP/wrangle-root" >> "$GITHUB_ENV"
-          echo "WRANGLE_SYSTEM_CONFIG=$RUNNER_TEMP/wrangle-system.yml" >> "$GITHUB_ENV"
-          echo "WRANGLE_USER_CONFIG=$RUNNER_TEMP/wrangle-user.yml" >> "$GITHUB_ENV"
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
 
       - name: Configure Wrangle
+        env:
+          WRANGLE_ROOT: ${{ runner.temp }}/wrangle-root
         run: |
-          cat > "$WRANGLE_SYSTEM_CONFIG" <<EOF
-          apiVersion: wrangle/v1
-          kind: Config
-          spec: {}
-          EOF
-          cat > "$WRANGLE_USER_CONFIG" <<EOF
-          apiVersion: wrangle/v1
-          kind: Config
-          spec:
-            vaults:
-              - name: env
-                type: env
-                properties:
-                  include: [GITHUB_TOKEN]
-          EOF
-          "$RUNNER_TEMP/wrangle" feed generate --help
+          wrangle bootstrap
+          wrangle vault add --name env --type env \
+            --property 'include=["GITHUB_TOKEN"]' --scope user
+          wrangle feed generate --help
 
       - name: Update package feed
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           WRANGLE_LOG_LEVEL: info
-        run: '"$RUNNER_TEMP/wrangle" feed generate --directory "$GITHUB_WORKSPACE"'
+          WRANGLE_ROOT: ${{ runner.temp }}/wrangle-root
+        run: |
+          wrangle feed generate --directory "$GITHUB_WORKSPACE"
 
       - name: Create or update pull request
-        uses: peter-evans/create-pull-request@v7
-        with:
-          base: main
-          branch: automated/update-package-feed
-          add-paths: feed
-          commit-message: Update package feed
-          title: Update package feed
-          body: Updates the tool feed using the latest Wrangle release.
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          branch=automated/update-package-feed
+          owner="${GITHUB_REPOSITORY%%/*}"
+          pr="$(gh pr list --base main --head "$branch" --json number,headRepositoryOwner \
+            --jq ".[] | select(.headRepositoryOwner.login == \"$owner\") | .number")"
+
+          git add -A -- feed
+          if git diff --cached --quiet; then
+            if [[ -n "$pr" ]] && [[ "$(gh pr view "$pr" --json files --jq '.files | length')" -eq 0 ]]; then
+              gh pr close "$pr"
+            fi
+            echo "No feed changes to submit."
+            exit 0
+          fi
+
+          remote_sha="$(git ls-remote --heads origin "refs/heads/$branch" | cut -f1)"
+          if [[ -n "$remote_sha" ]]; then
+            git fetch --no-tags --depth=1 origin \
+              "+refs/heads/$branch:refs/remotes/origin/$branch"
+            remote_sha="$(git rev-parse "refs/remotes/origin/$branch")"
+          fi
+
+          if [[ -z "$remote_sha" ]] || ! git diff --cached --quiet "refs/remotes/origin/$branch"; then
+            git -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -m "Update package feed"
+            git push --force-with-lease="refs/heads/$branch:$remote_sha" \
+              origin "HEAD:refs/heads/$branch"
+          fi
+
+          if [[ -z "$pr" ]]; then
+            gh pr create --base main --head "$branch" \
+              --title "Update package feed" \
+              --body "Updates the tool feed using the latest Wrangle release."
+          fi

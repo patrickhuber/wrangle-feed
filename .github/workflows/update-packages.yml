@@ -45,7 +45,8 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           WRANGLE_LOG_LEVEL: info
           WRANGLE_ROOT: ${{ runner.temp }}/wrangle-root
-        run: 'wrangle feed generate --directory "$GITHUB_WORKSPACE"'
+        run: |
+          wrangle feed generate --directory "$GITHUB_WORKSPACE"
 
       - name: Create or update pull request
         uses: peter-evans/create-pull-request@v7

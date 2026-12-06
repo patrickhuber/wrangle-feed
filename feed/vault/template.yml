@@ -1,13 +1,15 @@
-package:
+tool:
   name: vault
-  version: {{ .version }}
+  version: "{{ .version }}"
   targets:
   {{- range .platforms }}
   {{- $platform := .platform }}
   {{- range .architectures }}
   {{- $architecture := . }}
   - platform: {{ $platform }}
-    architecture: {{ $architecture }}
+    architecture: "{{ $architecture }}"
+    executables:
+    - vault{{ if eq $platform "windows" }}.exe{{ end }}
     steps:
     - action: download
       with:

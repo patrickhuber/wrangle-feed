@@ -1,0 +1,76 @@
+tool:
+  name: temporal
+  version: "1.10.3-sessions"
+  targets:
+  - platform: darwin
+    architecture: "amd64"
+    executables:
+    - temporal
+    steps:
+    - action: download
+      with:
+        url: https://github.com/temporalio/cli/releases/download/v1.10.3-sessions/temporal_cli_1.10.3-sessions_darwin_amd64.tar.gz
+        out: temporal-1.10.3-sessions-darwin-amd64.tar.gz
+    - action: extract
+      with:
+        archive: temporal-1.10.3-sessions-darwin-amd64.tar.gz
+  - platform: darwin
+    architecture: "arm64"
+    executables:
+    - temporal
+    steps:
+    - action: download
+      with:
+        url: https://github.com/temporalio/cli/releases/download/v1.10.3-sessions/temporal_cli_1.10.3-sessions_darwin_arm64.tar.gz
+        out: temporal-1.10.3-sessions-darwin-arm64.tar.gz
+    - action: extract
+      with:
+        archive: temporal-1.10.3-sessions-darwin-arm64.tar.gz
+  - platform: linux
+    architecture: "amd64"
+    executables:
+    - temporal
+    steps:
+    - action: download
+      with:
+        url: https://github.com/temporalio/cli/releases/download/v1.10.3-sessions/temporal_cli_1.10.3-sessions_linux_amd64.tar.gz
+        out: temporal-1.10.3-sessions-linux-amd64.tar.gz
+    - action: extract
+      with:
+        archive: temporal-1.10.3-sessions-linux-amd64.tar.gz
+  - platform: linux
+    architecture: "arm64"
+    executables:
+    - temporal
+    steps:
+    - action: download
+      with:
+        url: https://github.com/temporalio/cli/releases/download/v1.10.3-sessions/temporal_cli_1.10.3-sessions_linux_arm64.tar.gz
+        out: temporal-1.10.3-sessions-linux-arm64.tar.gz
+    - action: extract
+      with:
+        archive: temporal-1.10.3-sessions-linux-arm64.tar.gz
+  - platform: windows
+    architecture: "amd64"
+    executables:
+    - temporal.exe
+    steps:
+    - action: download
+      with:
+        url: https://github.com/temporalio/cli/releases/download/v1.10.3-sessions/temporal_cli_1.10.3-sessions_windows_amd64.zip
+        out: temporal-1.10.3-sessions-windows-amd64.zip
+    - action: extract
+      with:
+        archive: temporal-1.10.3-sessions-windows-amd64.zip
+  - platform: windows
+    architecture: "arm64"
+    executables:
+    - temporal.exe
+    steps:
+    - action: download
+      with:
+        url: https://github.com/temporalio/cli/releases/download/v1.10.3-sessions/temporal_cli_1.10.3-sessions_windows_arm64.zip
+        out: temporal-1.10.3-sessions-windows-arm64.zip
+    - action: extract
+      with:
+        archive: temporal-1.10.3-sessions-windows-arm64.zip

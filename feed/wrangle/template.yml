@@ -9,16 +9,14 @@ tool:
   - platform: {{ $platform }}
     architecture: "{{ $architecture }}"
     {{- $extension := "" }}
+    {{- $archive := ".tar.gz" }}
     {{- if eq $platform "windows" }}
        {{- $extension = ".exe" }}
+       {{- $archive = ".zip" }}
     {{- end }}
     executables:
     - wrangle{{ $extension }}
     steps:
-    {{- $archive := ".tar.gz" -}}
-    {{- if eq $platform "windows" -}}
-        {{- $archive = ".zip" -}}
-    {{- end }}
     - action: download
       with:
         url: https://github.com/patrickhuber/wrangle/releases/download/v{{ $.version }}/wrangle-{{ $.version }}-{{ $platform }}-{{ $architecture }}{{ $archive }}

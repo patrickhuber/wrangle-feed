@@ -1,4 +1,4 @@
-# wrangle-packages
+# wrangle-feed
 
 A feed of Wrangle tools. The manifests in this branch require the tool format
 from [Wrangle's simplify branch](https://github.com/patrickhuber/wrangle/tree/simplify):

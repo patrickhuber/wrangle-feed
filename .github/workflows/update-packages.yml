@@ -52,7 +52,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          branch=automated/update-package-feed
+          branch=automated/update-feed
           owner="${GITHUB_REPOSITORY%%/*}"
           pr="$(gh pr list --base main --head "$branch" --json number,headRepositoryOwner \
             --jq ".[] | select(.headRepositoryOwner.login == \"$owner\") | .number")"
